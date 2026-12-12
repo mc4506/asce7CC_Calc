@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5fa8">
+<meta name="description" content="ASCE 7-16 / 7-22 components and cladding wind pressures for buildings with h > 60 ft.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="C&amp;C Wind">
+<title>ASCE 7-16 / 7-22 / NYC BC 2022 C&amp;C Wind Pressures — h &gt; 60 ft</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d232b; --muted: #5d6773; --line: #dfe3e8;
+    --accent: #1f5fa8; --pos: #1d6b3a; --neg: #a3291f; --warn-bg: #fff6e0; --warn: #7a5300;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 24px 10px; }
+  header h1 { font-size: 20px; margin: 0 0 2px; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 18px; padding: 8px 24px 32px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .panel h3 { font-size: 13px; margin: 14px 0 6px; }
+  .panel h2 { font-size: 14px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  label { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; margin: 6px 0; }
+  label > small { grid-column: 1; color: var(--muted); font-size: 11px; margin-top: -6px; }
+  label > input, label > select { grid-column: 2; grid-row: 1 / span 2; }
+  label.stack { grid-template-columns: 1fr; gap: 4px; }
+  label.stack > input, label.stack > textarea { grid-column: 1; grid-row: auto; }
+  textarea { width: 100%; padding: 5px 7px; border: 1px solid #c8ced6; border-radius: 5px; font: inherit; resize: vertical; }
+  .project { margin-bottom: 10px; }
+  .project .name { font-size: 17px; font-weight: 600; }
+  .project .addr { color: var(--muted); white-space: pre-line; }
+  input, select { width: 100%; padding: 5px 7px; border: 1px solid #c8ced6; border-radius: 5px; font: inherit; background: #fff; }
+  input[type=checkbox] { width: auto; justify-self: end; }
+  .hidden { display: none; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .install { float: right; margin-left: 12px; }
+  .basis { background: #eaf2fb; border: 1px solid #bcd3ee; color: #17406e; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+  .basis.asd { background: #f3ecfb; border-color: #d6c4ee; color: #47216e; }
+  .warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d58a; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+  .warn li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: right; white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; background: #fafbfc; }
+  td:first-child, th:first-child { text-align: left; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); }
+  .min { text-decoration: underline dotted; }
+  .scroll { overflow-x: auto; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 1200px) { .row2 { grid-template-columns: 1fr; } }
+  svg text { font: 11px sans-serif; fill: var(--ink); }
+  button { font: inherit; padding: 6px 12px; border-radius: 5px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  @media print {
+    @page { size: letter portrait; margin: 0.4in; }
+    body { background: #fff; font-size: 10px; }
+    header { padding: 0 0 6px; }
+    header h1 { font-size: 15px; }
+    main { display: block; padding: 0; }
+    section { min-width: 0; }
+    button, .no-print { display: none !important; }
+    .panel { padding: 8px 10px; margin-bottom: 8px; break-inside: auto; }
+    .panel h2, .panel h3 { break-after: avoid; }
+    /* Wide tables scroll on screen; in print they must wrap and shrink to the page width. */
+    .scroll { overflow: visible; }
+    table { width: 100%; table-layout: auto; font-size: 8px; }
+    th, td { white-space: normal; padding: 2px 3px; }
+    th { font-size: 8px; }
+    tr { break-inside: avoid; }
+    .stat { padding: 4px 6px; }
+    .stat .v { font-size: 13px; }
+    .summary { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .note { font-size: 9px; }
+    label { margin: 3px 0; }
+    input, select, textarea { padding: 2px 4px; font-size: 10px; }
+    svg { max-width: 420px; }
+    /* Print backgrounds so the zone colors and pass/fail tints survive. */
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button id="installBtn" class="install no-print" hidden>Install app</button>
+  <h1>ASCE 7 / NYC BC 2022 Components &amp; Cladding Wind Pressures</h1>
+  <p>Chapter 30 C&amp;C pressures for enclosed / partially enclosed buildings with h &gt; 60 ft and flat roofs, plus parapets. ASCE 7-16 (Part 3, Sec. 30.5, Fig. 30.5-1) or ASCE 7-22 (Part 2, Sec. 30.4, Fig. 30.4-1), with optional NYC Building Code 2022 Sec. 1609 modifications. Units: ft, mph, psf.</p>
+</header>
+
+<main>
+<section>
+  <div class="panel">
+    <h2>Project</h2>
+    <label class="stack">Project name<input id="projName" type="text" placeholder="e.g. 123 Main St Tower"></label>
+    <label class="stack">Address<textarea id="projAddr" rows="2" placeholder="Street, borough, city, state ZIP"></textarea></label>
+  </div>
+
+  <div class="panel">
+    <h2>Code</h2>
+    <label>Load basis <small>Pressures shown at this level</small>
+      <select id="basis"><option value="LRFD" selected>LRFD / strength (1.0W)</option><option value="ASD">ASD (0.6W)</option></select></label>
+    <label>Jurisdiction
+      <select id="code"><option value="nyc" selected>NYC Building Code 2022</option><option value="asce">ASCE 7 only</option></select></label>
+    <label>ASCE 7 edition <small>NYC BC 2022 references 7-16</small>
+      <select id="edition"><option value="7-16" selected>ASCE 7-16</option><option value="7-22">ASCE 7-22</option></select></label>
+    <p class="note hidden" id="editionNote"></p>
+    <div id="nycFields">
+      <label>Design condition <small>NYC 1609.8.1 / 1619</small>
+        <select id="condition"><option value="permanent" selected>Permanent</option><option value="construction">During construction (&lt; 5 yr)</option><option value="temporary">Temporary structure / installation</option></select></label>
+      <label>Site in Manhattan <small>1609.6.1 simplified-procedure height limit</small><input id="manhattan" type="checkbox" checked></label>
+      <label>Site location <small>Sec. 1609.4.3, Figs. 1609.4.3(1)–(5)</small>
+        <select id="nycSite"><option value="B" selected>Inland (B)</option><option value="C">Near shoreline (C)</option><option value="D">Coastal zone (D)</option></select></label>
+      <p class="note" id="siteNote"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Site &amp; wind</h2>
+    <label>Risk category <small id="riskRef">NYC Table 1604.5</small>
+      <select id="risk"><option>I</option><option selected>II</option><option>III</option><option>IV</option></select></label>
+    <label>Basic wind speed V (mph) <small id="vRef">NYC Table 1609.3 (auto-filled)</small><input id="V" type="number" value="117" step="1"></label>
+    <label>Exposure <small>Sec. 26.7.4.4 — worst for any direction</small>
+      <select id="exposure"><option selected>B</option><option>C</option><option>D</option></select></label>
+    <label>Kd <small>Table 26.6-1</small><input id="Kd" type="number" value="0.85" step="0.01"></label>
+    <label>Use ground elevation factor Ke <small>Sec. 26.9 (Ke = 1.0 always permitted)</small><input id="useKe" type="checkbox"></label>
+    <label id="elevRow" class="hidden">Ground elevation (ft)<input id="elev" type="number" value="0"></label>
+    <label>Kz method <small>Table 26.10-1</small>
+      <select id="kzMethod"><option value="table">Table (interpolated)</option><option value="formula">Note 1 formula</option></select></label>
+  </div>
+
+  <div class="panel">
+    <h2>Topography (Sec. 26.8)</h2>
+    <label>Feature
+      <select id="topoShape"><option value="none">None (Kzt = 1.0)</option><option value="ridge">2D ridge</option><option value="escarpment">2D escarpment</option><option value="hill">3D axisym. hill</option></select></label>
+    <div id="topoFields" class="hidden">
+      <label>H, feature height (ft)<input id="topoH" type="number" value="80"></label>
+      <label>Lh (ft)<input id="topoLh" type="number" value="200"></label>
+      <label>x, distance from crest (ft)<input id="topoX" type="number" value="0"></label>
+      <label>Site is downwind of crest<input id="topoDown" type="checkbox"></label>
+      <p class="note" id="topoNote"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Building</h2>
+    <label>Mean roof height h (ft) <small>Eave height for θ ≤ 10°</small><input id="h" type="number" value="100"></label>
+    <label>Least horizontal dimension (ft)<input id="leastDim" type="number" value="100"></label>
+    <label>Longest horizontal dimension (ft) <small>NYC 1609.6.4 corner width</small><input id="longDim" type="number" value="150"></label>
+    <label>Roof slope θ (deg)<input id="roofSlope" type="number" value="0" step="0.5"></label>
+    <label>Enclosure <small>Sec. 26.12, Table 26.13-1</small>
+      <select id="enclosure"><option value="enclosed">Enclosed (±0.18)</option><option value="partiallyEnclosed">Partially enclosed (±0.55)</option><option value="partiallyOpen">Partially open (±0.18)</option><option value="open">Open</option></select></label>
+    <div id="peFields" class="hidden">
+      <label>Vi, unpartitioned volume (ft³) <small>for Ri, Eq. 26.13-1 (blank = 1.0)</small><input id="Vi" type="number"></label>
+      <label>Aog, total openings (ft²)<input id="Aog" type="number"></label>
+      <label>Height of highest opening (ft) <small>for +qi = qz (blank = qh)</small><input id="qiAtZ" type="number"></label>
+    </div>
+    <label>Parapet height above roof (ft) <small>0 = none</small><input id="parapetHeight" type="number" value="0" step="0.5"></label>
+    <label id="pGCpiRow" class="hidden">Parapet (GCpi) <small>0 for solid parapet</small><input id="parapetGCpi" type="number" value="0" step="0.01"></label>
+    <label id="canopyRow">Attached canopy height hc (ft) <small>NYC 1609.7.2, 0 = none</small><input id="canopyHeight" type="number" value="0" step="0.5"></label>
+  </div>
+
+  <div class="panel">
+    <h2>Effective wind areas</h2>
+    <label>Roof areas A (ft²) <small>comma-separated, zones 1–3</small><input id="roofAreas" type="text" value="10, 20, 50, 100, 200, 500"></label>
+    <label>Wall areas A (ft²) <small>comma-separated, zones 4–5 and parapets</small><input id="wallAreas" type="text" value="10, 20, 50, 100, 200, 500"></label>
+    <p class="note">Effective wind area = span × width, width need not be less than span/3. Fasteners: tributary area of one fastener.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Roof pavers (ANSI/SPRI RP-4)</h2>
+    <label>Include paver uplift check<input id="pavOn" type="checkbox"></label>
+    <div id="pavFields" class="hidden">
+      <label>Paver size L × L (ft) <small>C5.6 is written for 2 × 2 ft</small><input id="pavL" type="number" value="2" step="0.25"></label>
+      <label>Paver weight (psf) <small>RP-4 3.13: ≥ 18 (#4) / 22 (#2)</small><input id="pavW" type="number" value="22" step="0.5"></label>
+      <label>Paver support <small>R1, Fig. C5.6.1-1</small>
+        <select id="pavSupport"><option value="butted">Butted on mat / membrane (R1 = 0.72)</option><option value="pedestal" selected>Pedestals, ⅛″ gap, ⅝″ space (R1 = 0.261)</option><option value="ratio">From gap G and space Hs</option><option value="custom">Enter R1</option></select></label>
+      <div id="pavRatio" class="hidden">
+        <label>Gap between pavers G (in)<input id="pavG" type="number" value="0.125" step="0.0625"></label>
+        <label>Space under pavers Hs (in)<input id="pavHs" type="number" value="0.625" step="0.125"></label>
+      </div>
+      <label id="pavR1Row" class="hidden">R1<input id="pavR1" type="number" value="0.5" step="0.01"></label>
+      <label>Parapet above top of pavers hp (ft) <small>blank = parapet height above</small><input id="pavHp" type="number" step="0.25" placeholder="auto"></label>
+      <label>Stability check <small>Resisting dead load factor</small>
+        <select id="pavCheck"><option value="rp4" selected>RP-4 C5.6 (1.0D vs W)</option><option value="lrfd">LRFD 0.9D + 1.0W</option></select></label>
+    </div>
+  </div>
+</section>
+
+<section id="out"></section>
+</main>
+
+<script src="wind.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ids = ['projName','projAddr','basis','edition','code','condition','manhattan','nycSite','longDim','canopyHeight','risk','V','exposure','Kd','useKe','elev','kzMethod','topoShape','topoH','topoLh','topoX','topoDown','h','leastDim','roofSlope','enclosure','Vi','Aog','qiAtZ','parapetHeight','parapetGCpi','roofAreas','wallAreas','pavOn','pavL','pavW','pavSupport','pavG','pavHs','pavR1','pavHp','pavCheck'];
+const f = (x, d = 1) => x == null ? '—' : (Math.abs(x) < 0.05 && d === 1 ? '0.0' : x.toFixed(d));
+const sgn = x => x == null ? '' : (x >= 0 ? 'pos' : 'neg');
+
+function isNYC() { return $('code').value === 'nyc'; }
+
+// Basic wind speed actually used: NYC 1609.8.1 (construction) or 1619 (temporary) adjust V.
+function vUsed() {
+  const V = +$('V').value;
+  if (!isNYC()) return { V, note: '' };
+  const c = $('condition').value;
+  if (c === 'construction') return { V: Wind.NYC.V_CONSTRUCTION, note: 'NYC 1609.8.1: V reduced to 110 mph during construction (< 5 years), all risk categories.' };
+  if (c === 'temporary') return { V: Wind.NYC.TEMP_FACTOR * V, note: `NYC 1619.3.3 / 1619.4.3: 0.8 × ${V} mph. An action plan per 1619.5 is required; mast climbers may not be reduced.` };
+  return { V, note: '' };
+}
+
+// Pre-populate NYC values when the code, risk category or site location changes.
+function applyNycDefaults(changed) {
+  const nyc = isNYC();
+  $('nycFields').classList.toggle('hidden', !nyc);
+  $('canopyRow').classList.toggle('hidden', !nyc);
+  const e22 = $('edition').value === '7-22';
+  $('riskRef').textContent = nyc ? 'NYC Table 1604.5' : 'Table 1.5-1 (selects wind map)';
+  $('vRef').textContent = nyc ? 'NYC Table 1609.3 (auto-filled)' : (e22 ? 'Figs. 26.5-1A–D or ASCE Hazard Tool' : 'Figs. 26.5-1, 26.5-2');
+  $('topoNote').textContent = e22
+    ? 'Confirm 26.8.1 condition 1 (site in the upper half of a hill or ridge, or near the crest of an escarpment) yourself. Conditions 2–3 (H/Lh ≥ 0.2, minimum H) are checked.'
+    : 'Confirm 26.8.1 conditions 1–3 (isolation, 2× protrusion, location near crest) yourself. Conditions 4–5 are checked.';
+  const en = $('editionNote');
+  en.classList.toggle('hidden', !(nyc && e22));
+  en.textContent = 'NYC BC 2022 adopts ASCE 7-16 (Chapter 35). ASCE 7-22 results are for comparison or where the Department approves its use; the NYC wind speeds, 32 psf minimum and other Sec. 1609 rules are still applied.';
+  if (!nyc) return;
+  if (changed === 'code' || changed === 'risk') $('V').value = Wind.NYC.V[$('risk').value];
+  if (changed === 'code' || changed === 'nycSite') $('exposure').value = $('nycSite').value;
+  const h = +$('h').value || 0, d = Math.max(Wind.NYC.SHORE_DIST, 20 * h);
+  $('siteNote').textContent = `Exposure C applies within ${Wind.NYC.SHORE_DIST.toLocaleString()} ft of the shoreline (dotted lines) or within ${d.toLocaleString()} ft = max(2,600 ft, 20h) (solid lines); Exposure D in the coastal zones (double lines). Check the borough figure for your site. Exposure B needs Surface Roughness B for ${d.toLocaleString()} ft upwind.`;
+}
+
+function readInputs() {
+  const parseAreas = id => [...new Set($(id).value.split(/[,\s]+/).map(Number).filter(x => x > 0))].sort((a, b) => a - b);
+  const nyc = isNYC();
+  return {
+    basis: $('basis').value, edition: $('edition').value,
+    nyc, risk: $('risk').value, manhattan: $('manhattan').checked, longDim: +$('longDim').value,
+    minPressure: nyc ? Wind.NYC.MIN_CC : Wind.MIN_PRESSURE,
+    canopyHeight: nyc ? +$('canopyHeight').value : 0,
+    V: vUsed().V, exposure: $('exposure').value, Kd: +$('Kd').value,
+    useKe: $('useKe').checked, elev: +$('elev').value, kzMethod: $('kzMethod').value,
+    topo: { shape: $('topoShape').value, H: +$('topoH').value, Lh: +$('topoLh').value, x: +$('topoX').value, downwind: $('topoDown').checked },
+    h: +$('h').value, leastDim: +$('leastDim').value, roofSlope: +$('roofSlope').value,
+    enclosure: $('enclosure').value, Vi: +$('Vi').value, Aog: +$('Aog').value, qiAtZ: +$('qiAtZ').value,
+    parapetHeight: +$('parapetHeight').value, parapetGCpi: +$('parapetGCpi').value,
+    roofAreas: parseAreas('roofAreas'), wallAreas: parseAreas('wallAreas'),
+  };
+}
+
+// Load factor on W for the selected basis; set at the start of each render.
+let LF = 1;
+const P = p => (p == null ? p : p * LF);   // factored pressure
+const fp = (p, d = 1) => f(P(p), d);        // formatted factored pressure
+
+function cell(p, min) {
+  return `<td class="${sgn(p)} ${min ? 'min' : ''}">${fp(p)}</td>`;
+}
+
+function zoneDiagram(a, L) {
+  // Roof plan and wall elevation sketch (not to scale) showing zone widths
+  return `<svg viewBox="0 0 470 190" width="100%" style="max-width:520px">
+    <g transform="translate(45,20)">
+      <rect x="0" y="0" width="150" height="150" fill="#eef3fa" stroke="#333"/>
+      <rect x="22" y="22" width="106" height="106" fill="#fff" stroke="#888" stroke-dasharray="4 3"/>
+      ${[[0,0],[106,0],[0,106],[106,106]].map(([x,y]) => `<rect x="${x}" y="${y}" width="44" height="44" fill="#f6d9d5" stroke="#888" stroke-dasharray="4 3"/>`).join('')}
+      <text x="75" y="80" text-anchor="middle">1</text>
+      <text x="75" y="14" text-anchor="middle">2</text><text x="6" y="80">2</text>
+      <text x="16" y="28">3</text><text x="128" y="28">3</text><text x="16" y="138">3</text><text x="128" y="138">3</text>
+      <text x="75" y="166" text-anchor="middle">Roof plan: edge a = ${f(a)} ft, corner 2a = ${f(2*a)} ft</text>
+    </g>
+    <g transform="translate(290,20)">
+      <rect x="0" y="0" width="150" height="150" fill="#fff" stroke="#333"/>
+      <rect x="0" y="0" width="22" height="150" fill="#f6d9d5"/><rect x="128" y="0" width="22" height="150" fill="#f6d9d5"/>
+      <rect x="0" y="0" width="150" height="150" fill="none" stroke="#333"/>
+      <text x="7" y="80">5</text><text x="72" y="80">4</text><text x="135" y="80">5</text>
+      <text x="75" y="166" text-anchor="middle">Wall elevation: zone 5 width a = ${f(a)} ft</text>
+    </g>
+  </svg>`;
+}
+
+function nycPanel(inp, r) {
+  const row = (z, A) => r.rows.find(x => x.zone === z && x.A === A);
+  const simp = Wind.nycSimplified({ risk: inp.risk, enclosure: inp.enclosure, exposure: inp.exposure, h: inp.h, manhattan: inp.manhattan, buildingWidth: inp.longDim });
+  let html = `<div class="panel"><h2>NYC Building Code 2022 (Sec. 1609)</h2>`;
+
+  // 1609.6 simplified procedure comparison
+  html += `<h2 style="margin-top:4px">Simplified procedure, Sec. 1609.6 (alternative)</h2>`;
+  if (LF !== 1) html += `<p class="note" style="margin-top:0">The 1609.6 values are taken here as strength-level (W) and multiplied by 0.6 for ASD. The code does not state the basis; confirm with the Department before relying on the ASD values.</p>`;
+  if (simp.applies) {
+    html += `<p class="note" style="margin-top:0">Permitted for this building. Net C&amp;C pressures (1609.6.4) and roof (1609.6.5):</p>
+    <div class="scroll"><table><tr><th>Element</th><th>Height band</th><th>Net pressure / suction (psf)</th></tr>
+      <tr><td>Walls, typical</td><td>all heights</td><td>±${fp(simp.field)}</td></tr>
+      ${simp.bands.filter(b => b.corner > simp.field).map(b => `<tr><td>Wall corners (width ${f(simp.cornerWidth)} ft = 10% of side width)</td><td>${b.from}–${f(b.to, 0)} ft</td><td>+${fp(simp.field)} / −${fp(b.corner)}</td></tr>`).join('')}
+      <tr><td>Roof, incl. purlins, roofing and fastenings</td><td>—</td><td>±${fp(simp.roof)}</td></tr>
+    </table></div>
+    <p class="note">Corner width uses the longest horizontal dimension; use each side's own width when they differ. Compare with the Ch. 30 results above.</p>`;
+  } else {
+    html += `<p class="note" style="margin-top:0">Not permitted: ${simp.reasons.join('; ')}. Use the ASCE 7 Ch. 30 results above.</p>`;
+  }
+
+  // 1609.7.2 attached canopy
+  if (r.canopy) {
+    const c = r.canopy;
+    html += `<h2 style="margin-top:14px">Attached canopy, Sec. 1609.7.2 / Table 1609.7</h2>`;
+    html += c.notApplicable
+      ? `<p class="note" style="margin-top:0">h/hc = ${f(c.ratio, 2)} &lt; 2 (hc/h ≥ 0.5): Table 1609.7 does not apply.</p>`
+      : `<p class="note" style="margin-top:0">h/hc = ${f(c.ratio, 2)} → (GCpn) upward ${c.up.toFixed(2)}, downward +${c.down.toFixed(2)} (interpolated). p = qh(GCpn):</p>
+         <div class="summary"><div class="stat"><div class="k">Upward (psf)</div><div class="v neg">${fp(c.pUp)}</div></div>
+         <div class="stat"><div class="k">Downward (psf)</div><div class="v pos">${fp(c.pDown)}</div></div></div>
+         <p class="note">Net values from Eq. 16-42; the ${r.minP} psf C&amp;C minimum of 1609.1.3 also applies.</p>`;
+  }
+
+  // 1609.1.6.2 wind tunnel floor
+  const limitTable = (areas, lines) => `<div class="scroll"><table>
+    <tr><th>Limit</th>${areas.map(A => `<th>A = ${A} ft²</th>`).join('')}</tr>
+    ${lines.map(([lbl, z, k, m]) => `<tr><td>${lbl}</td>${areas.map(A => cell(m * row(z, A)[k])).join('')}</tr>`).join('')}
+  </table></div>`;
+  html += `<h2 style="margin-top:14px">Wind tunnel lower limits, Sec. 1609.1.6.2${LF !== 1 ? ' (ASD, 0.6W)' : ''}</h2>
+  <h3>Walls</h3>${limitTable(r.wallAreas, [['80% Zone 4 (+)', '4', 'rawPos', 0.8], ['80% Zone 4 (−)', '4', 'rawNeg', 0.8], ['70% Zone 4 (−), peer reviewed', '4', 'rawNeg', 0.7]])}
+  <h3>Roof</h3>${limitTable(r.roofAreas, [['80% Zone 1 (−)', '1', 'rawNeg', 0.8], ['70% Zone 1 (−), peer reviewed', '1', 'rawNeg', 0.7]])}
+  <p class="note">80% applies unless the tunnel results are peer reviewed by an independent laboratory (1609.1.6.3); never below 70%.</p>`;
+
+  // Serviceability and drawings
+  html += `<h2 style="margin-top:14px">Related NYC requirements</h2><ul class="note" style="margin:0 0 0 18px;padding:0">
+    <li>Framing supporting glass: deflection under 0.6 × C&amp;C${LF !== 1 ? ' (= the ASD pressures shown)' : ''} ≤ L/175 (L ≤ 13′-6″) or L/240 + ¼″ (Sec. 1604.3.7).</li>
+    <li>Other deflection checks may use 0.42 × C&amp;C or the 10-year wind, 80 mph (Table 1604.3 note f, Table 1609.3.2).</li>
+    <li>V<sub>asd</sub> = 0.79V = ${f(0.79 * inp.V)} mph where required (Eq. 16-40).</li>
+    <li>Drawings must show V, risk category, exposure, (GCpi) and C&amp;C design pressures (Sec. 1603.1.5).</li>
+  </ul></div>`;
+  return html;
+}
+
+// ANSI/SPRI RP-4: Table II prescriptive check and Commentary C5.6 paver uplift / overturning procedure.
+function paverPanel(inp, r) {
+  const sup = $('pavSupport').value;
+  const G = +$('pavG').value, Hs = +$('pavHs').value;
+  const R1 = sup === 'butted' ? 0.72 : sup === 'pedestal' ? 0.261 : sup === 'ratio' ? Wind.rp4R1(Hs > 0 ? G / Hs : 0) : +$('pavR1').value;
+  const hpIn = $('pavHp').value.trim();
+  const hp = hpIn === '' ? inp.parapetHeight : +hpIn;
+  const H = inp.h + inp.parapetHeight;               // top of parapet above grade
+  const L = +$('pavL').value || 2, w = +$('pavW').value || 0;
+  const df = $('pavCheck').value === 'lrfd' ? 0.9 : 1.0;
+  const q = r.qh * r.KdP;                             // velocity pressure incl. Kd (7-16 qh already has it)
+  const pv = Wind.paverUplift({ q, L, w, R1, hp, H, deadFactor: df });
+  const t2 = Wind.rp4TableII({ h: inp.h, parapetIn: inp.parapetHeight * 12, exposure: inp.exposure, V: Math.round(inp.V) });
+  const ok = b => b ? '<span class="pos">OK</span>' : '<span class="neg">NG</span>';
+  const zn = { '3': 'Corner (Zone 3)', '2': 'Perimeter (Zone 2)', '1': 'Field (Zone 1)' };
+  const warn = [];
+  if (L !== 2) warn.push('C5.6 is written for square-edged 2 × 2 ft pavers; the 0.15 ft resultant offset is kept as-is for other sizes.');
+  if (!(hp > 0)) warn.push('No parapet: R2 = 1.0.');
+  if (inp.parapetHeight < 3) warn.push('C5.6 guidance for buildings over 150 ft assumes a parapet of at least 3 ft.');
+  if (inp.parapetHeight >= 3) warn.push('The Note 7 Zone 3 → Zone 2 reduction is not applied to pavers; the parapet benefit is taken through R2 only.');
+
+  let html = `<div class="panel"><h2>Roof pavers — ANSI/SPRI RP-4 2022</h2>
+  <h3 style="margin-top:4px">Prescriptive check, Table II${t2.table ? '.' + t2.table : ''}</h3>
+  <p class="note" style="margin-top:0">h = ${f(inp.h, 0)} ft, parapet ${f(inp.parapetHeight * 12, 0)} in., Exposure ${t2.exp}, V = ${t2.V} mph${t2.notes.length ? ' — ' + t2.notes.join(' ') : ''}
+  ${t2.limits ? `<br>Maximum allowable V for ${t2.band}: System 1 ${t2.limits[0] ?? 'No'}, System 2 ${t2.limits[1] ?? 'No'}, System 3 ${t2.limits[2] ?? 'No'} mph.` : ''}
+  <br><strong>${t2.system ? `System ${t2.system} satisfies Table II; the C5.6 procedure below is optional.` : `${t2.reason} C5.6 paver procedure applies:`}</strong></p>
+
+  <h3>Paver uplift and overturning, Commentary C5.6 (${L} × ${L} ft, ${f(w)} psf)</h3>
+  <div class="summary">
+    <div class="stat"><div class="k">q at h incl. Kd (psf)</div><div class="v">${q.toFixed(2)}</div></div>
+    <div class="stat"><div class="k">R1${sup === 'ratio' ? ` (G/Hs = ${f(Hs > 0 ? G / Hs : 0, 3)})` : ''}</div><div class="v">${R1.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">R2 (hp/H = ${pv.hpH.toFixed(3)})</div><div class="v">${pv.R2.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">Moment arm (ft)</div><div class="v">${(L / 2 + pv.e).toFixed(2)}</div></div>
+    <div class="stat"><div class="k">Resisting moment (ft-lb)</div><div class="v">${pv.zones[0].Mr.toFixed(0)}</div></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Zone</th><th>(GCp) @ ${pv.A} ft²</th><th>CLnet</th><th>Uplift (psf)</th><th>Force (lb)</th><th>OTM (ft-lb)</th><th>Unstrapped</th><th>Strapped OTM</th><th>Strapped</th><th>Straps / direction</th><th>Paver wt. req'd, unstrapped (psf)</th></tr>
+    ${pv.zones.map(z => `<tr><td>${zn[z.zone]}</td><td>${z.Cp.toFixed(2)}</td><td>${z.CL.toFixed(3)}</td><td class="neg">${z.p.toFixed(1)}</td><td>${z.F.toFixed(0)}</td><td>${z.Mot.toFixed(0)}</td><td>${ok(z.okUn)} (${z.ratio.toFixed(2)})</td><td>${z.MotS.toFixed(0)}</td><td>${ok(z.okS)}</td><td>${z.okUn ? '—' : z.okS ? z.straps : 'Heavier paver'}</td><td>${z.wReq.toFixed(1)}</td></tr>`).join('')}
+  </table></div>
+  <p class="note">CLnet = R1 × R2 × (GCp) (Step 1). Uplift = q × CLnet at strength level, with no internal pressure: the membrane must be adhered or the assembly needs an air retarder (Step 2).
+  OTM = uplift force × (L/2 + 0.15 ft) (Step 3). Resisting = ${df === 1 ? '' : '0.9 × '}paver weight × L/2 (Step 4). The ratio is OTM / resisting.
+  Strapped = 0.4 × CLnet, with straps both ways screwed to the pavers. Use one strap per direction if the unstrapped OTM exceeds resisting by less than 15%, otherwise two, centered about 3 in. from the paver edges (Step 5).
+  In the corner zone, connect all pavers and extend the connection two pavers into any adjacent unconnected zone. Provide a perimeter restraint at the parapet (Step 6).
+  ${df === 1 ? 'The check compares the strength-level wind moment with the full dead load, as in the RP-4 commentary example.' : 'LRFD 0.9D + 1.0W.'}</p>
+  <p class="note">(GCp) is from Fig. ${r.ref.fig} (${Wind.EDITIONS[r.edition].label}). The R1 values were calibrated to ASCE 7-10 low-rise Zone 3 (−2.8), and RP-4 notes that R1 should be re-evaluated for ASCE 7-16 and for h &gt; 60 ft. Using the h &gt; 60 ft coefficients (Zone 3 = −3.2) is conservative relative to that calibration. R1 from G/Hs is digitized from Fig. C5.6.1-1.</p>
+  ${warn.length ? `<ul class="note" style="margin:4px 0 0 18px;padding:0">${warn.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+  </div>`;
+  return html;
+}
+
+// Summary of ASCE 7-22 changes relevant to this tool, with a side-by-side qh / Kz comparison.
+function diffPanel(inp, r) {
+  const r16 = Wind.calculate({ ...inp, edition: '7-16' });
+  const z3 = (res, A) => res.rows.find(x => x.zone === '3' && x.A === A);
+  const A0 = r.roofAreas[0];
+  return `<div class="panel"><h2>ASCE 7-22 vs 7-16 — what changed for this calculation</h2>
+  <div class="scroll"><table>
+    <tr><th>Item</th><th>ASCE 7-16</th><th>ASCE 7-22</th></tr>
+    <tr><td>Kh at h = ${f(inp.h, 0)} ft, Exp. ${inp.exposure}</td><td>${r16.KzH.toFixed(3)}</td><td>${r.KzH.toFixed(3)}</td></tr>
+    <tr><td>qh (psf)</td><td>${r16.qh.toFixed(2)} (includes Kd)</td><td>${r.qh.toFixed(2)} (excludes Kd)</td></tr>
+    <tr><td>Roof Zone 3, A = ${A0} ft² (${inp.basis})</td><td>${fp(z3(r16, A0).pNeg)}</td><td>${fp(z3(r, A0).pNeg)}</td></tr>
+  </table></div>
+  <ul class="note" style="margin:8px 0 0 18px;padding:0">
+    <li><strong>Directionality factor Kd</strong> moved out of the velocity pressure (Eq. 26.10-1) and into the C&amp;C pressure equations: p = q·Kd·(GCp) − qi·Kd·(GCpi) (Eq. 30.4-1) and p = qp·Kd·[(GCp) − (GCpi)] for parapets (Eq. 30.6-1). Kd for C&amp;C stays 0.85 (Table 26.6-1), and there is no separate Kd for roof zones, so roof and wall pressures change only through Kz.</li>
+    <li><strong>Kz</strong>: new exposure constants (Table 26.11-1: B α = 7.5, zg = 3,280 ft; C α = 9.8, zg = 2,460 ft; D α = 11.5, zg = 1,935 ft) and formula coefficient 2.41 (was 2.01). Table 26.10-1 values drop for Exposure B above 30 ft and for Exposure C above 120 ft; Exposure D is unchanged.</li>
+    <li><strong>Wind speeds</strong>: new maps, with separate maps for each risk category (Figs. 26.5-1A–D) and the ASCE Wind Design Geodatabase permitted. Enter V from the 7-22 map${inp.nyc ? '; the NYC Table 1609.3 speeds are kept here because NYC sets them' : ''}.</li>
+    <li><strong>Flat-roof limit</strong>: Fig. 30.4-1 roof coefficients apply to θ ≤ 7° (was 10°). The coefficients and zone widths are unchanged; the Note 7 parapet rule still applies for θ ≤ 10°.</li>
+    <li><strong>Topography</strong>: Sec. 26.8.1 has three conditions (the isolation and 2× protrusion conditions were removed). The Kzt equations and Fig. 26.8-1 constants are unchanged.</li>
+    <li><strong>Tornado loads</strong>: Risk Category III and IV buildings must also be checked for tornado loads (Ch. 32), not covered here.</li>
+    <li><strong>Renumbering</strong>: C&amp;C for h &gt; 60 ft is now Part 2, Sec. 30.4, Fig. 30.4-1. Parapets are Sec. 30.6 / Fig. 30.6-1 and overhangs Sec. 30.7. Open buildings are Part 3.</li>
+    <li><strong>Unchanged</strong>: (GCp) curves, (GCpi) and Ri, Ke, the 16 psf minimum, edge width a, the 60–90 ft exception, and the LRFD 1.0W / ASD 0.6W factors.</li>
+  </ul></div>`;
+}
+
+function render() {
+  const inp = readInputs();
+  $('elevRow').classList.toggle('hidden', !inp.useKe);
+  $('topoFields').classList.toggle('hidden', inp.topo.shape === 'none');
+  $('peFields').classList.toggle('hidden', inp.enclosure !== 'partiallyEnclosed');
+  $('pGCpiRow').classList.toggle('hidden', !(inp.parapetHeight > 0));
+  $('pavFields').classList.toggle('hidden', !$('pavOn').checked);
+  $('pavRatio').classList.toggle('hidden', $('pavSupport').value !== 'ratio');
+  $('pavR1Row').classList.toggle('hidden', $('pavSupport').value !== 'custom');
+
+  const r = Wind.calculate(inp);
+  LF = Wind.LOAD_FACTOR[inp.basis];
+  const R = r.ref, EDL = Wind.EDITIONS[r.edition].label, is22 = r.edition === '7-22';
+  const kdp = is22 ? 'Kd·' : '';   // Kd appears in the 7-22 pressure equations
+  const vu = vUsed();
+  const Ke = inp.useKe ? Wind.keFactor(inp.elev) : 1;
+  let html = '';
+
+  if (r.warnings.length) html += `<div class="warn"><strong>Check:</strong><ul style="margin:4px 0 0 18px;padding:0">${r.warnings.map(w => `<li>${w}</li>`).join('')}</ul></div>`;
+
+  // Project header (shown on screen and in print)
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pName = $('projName').value.trim(), pAddr = $('projAddr').value.trim();
+  document.title = (pName ? pName + ' — ' : '') + `${EDL} ${inp.nyc ? '/ NYC BC 2022 ' : ''}C&C Wind Pressures`;
+  if (pName || pAddr) html += `<div class="panel project">${pName ? `<div class="name">${esc(pName)}</div>` : ''}${pAddr ? `<div class="addr">${esc(pAddr)}</div>` : ''}
+    <div class="note" style="margin-top:4px">Generated ${new Date().toLocaleDateString()}</div></div>`;
+
+  html += inp.basis === 'ASD'
+    ? `<div class="basis asd"><strong>ASD pressures (0.6W).</strong> All design pressures below are 0.6 × the strength-level values (${EDL} Sec. ${R.loadASD}${inp.nyc ? '; NYC Eqs. 16-16, 16-19' : ''}). Velocity pressures and coefficients are unfactored.</div>`
+    : `<div class="basis"><strong>LRFD / strength-level pressures (1.0W).</strong> ${EDL} wind loads are strength level; use with load factor 1.0 (Sec. ${R.loadLRFD}${inp.nyc ? '; NYC Eqs. 16-4, 16-6' : ''}).</div>`;
+
+  html += `<div class="panel"><h2>Velocity pressure (Eq. 26.10-1)</h2><div class="summary">
+    <div class="stat"><div class="k">V used (mph)</div><div class="v">${f(inp.V)}</div></div>
+    <div class="stat"><div class="k">Kh (z = h)</div><div class="v">${r.KzH.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">Kzt (z = h)</div><div class="v">${r.kztH.kzt.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">Kd${is22 ? ' (in p)' : ' (in q)'}</div><div class="v">${(+inp.Kd).toFixed(2)}</div></div>
+    <div class="stat"><div class="k">Ke</div><div class="v">${Ke.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">qh (psf)</div><div class="v">${r.qh.toFixed(2)}</div></div>
+    <div class="stat"><div class="k">(GCpi)</div><div class="v">±${r.GCpi.toFixed(3)}</div></div>
+    <div class="stat"><div class="k">Edge width a (ft)</div><div class="v">${r.a.toFixed(1)}</div></div>
+    ${r.Ri < 1 ? `<div class="stat"><div class="k">Ri</div><div class="v">${r.Ri.toFixed(3)}</div></div>` : ''}
+    ${r.qiPos !== r.qh ? `<div class="stat"><div class="k">+qi (psf)</div><div class="v">${r.qiPos.toFixed(2)}</div></div>` : ''}
+  </div>
+  <p class="note">${is22
+    ? `${EDL}: qh = 0.00256 · Kh · Kzt · Ke · V² = 0.00256 × ${r.KzH.toFixed(3)} × ${r.kztH.kzt.toFixed(3)} × ${Ke.toFixed(3)} × ${inp.V}² = ${r.qh.toFixed(2)} psf. Kd is not in qh; it is applied in the pressure equation, p = q·Kd·(GCp) − qi·Kd·(GCpi) (Eq. ${R.eq}).`
+    : `${EDL}: qh = 0.00256 · Kh · Kzt · Kd · Ke · V² = 0.00256 × ${r.KzH.toFixed(3)} × ${r.kztH.kzt.toFixed(3)} × ${(+inp.Kd).toFixed(2)} × ${Ke.toFixed(3)} × ${inp.V}² = ${r.qh.toFixed(2)} psf.`}
+  ${vu.note ? vu.note + ' ' : ''}${r.kztH.applies ? `Kzt: K1 = ${r.kztH.K1.toFixed(3)}, K2 = ${r.kztH.K2.toFixed(3)}, K3 = ${r.kztH.K3.toFixed(3)}.` : ''}</p>
+  ${zoneDiagram(r.a)}</div>`;
+
+  const zoneNames = { '1': 'Zone 1 (interior)', '2': 'Zone 2 (edge)', '3': 'Zone 3 (corner)', '4': 'Zone 4 (field)', '5': 'Zone 5 (edge)' };
+  const rowOf = (z, A) => r.rows.find(x => x.zone === z && x.A === A);
+  const minNote = `Underlined values are governed by the ${r.minP} psf minimum (${inp.nyc ? 'NYC 1609.1.3' : `${EDL} Sec. 30.2.2`})${LF !== 1 ? `, applied at strength level and then factored: ${fp(r.minP)} psf ASD` : ''}.`;
+
+  // Roof results: suction only (Fig. 30.5-1 / 30.4-1 give no positive roof (GCp)).
+  html += `<div class="panel"><h2>Roof — zones 1, 2, 3 (qh = ${r.qh.toFixed(2)} psf) · ${inp.basis}</h2><div class="scroll"><table>
+    <tr><th>Zone</th>${r.roofAreas.map(A => `<th>A = ${A} ft²</th>`).join('')}</tr>
+    <tr><th colspan="${r.roofAreas.length + 1}" style="text-align:left">Design pressure p = ${LF !== 1 ? '0.6 × ' : ''}[qh·${kdp}(GCp) − qh·${kdp}(+GCpi)], psf</th></tr>
+    ${['3','2','1'].map(z => `<tr><td>${zoneNames[z]}${z === '3' && r.parapet3ft ? ' → treated as 2 (Note 7)' : ''}</td>${r.roofAreas.map(A => {
+      const x = rowOf(z, A); return cell(x.pNeg, x.minNeg);
+    }).join('')}</tr>`).join('')}
+    <tr><th colspan="${r.roofAreas.length + 1}" style="text-align:left">(GCp), Fig. ${R.fig}</th></tr>
+    ${['3','2','1'].map(z => `<tr><td>${zoneNames[z]}</td>${r.roofAreas.map(A => `<td>${rowOf(z, A).gcpNeg.toFixed(2)}</td>`).join('')}</tr>`).join('')}
+  </table></div>
+  <p class="note">Roof edge width a = ${f(r.a)} ft; corner zone 3 is 2a × 2a = ${f(2 * r.a)} ft square. Fig. ${R.fig} gives no positive (GCp) for flat roofs (θ ≤ ${r.flatRoofMax}°). ${minNote}</p></div>`;
+
+  // Wall results: positive at z = h plus suction, then the qz profile.
+  html += `<div class="panel"><h2>Walls — zones 4, 5 · ${inp.basis}</h2><div class="scroll"><table>
+    <tr><th>Zone</th>${r.wallAreas.map(A => `<th colspan="2">A = ${A} ft²</th>`).join('')}</tr>
+    <tr><th></th>${r.wallAreas.map(() => '<th>+</th><th>−</th>').join('')}</tr>
+    <tr><th colspan="${2 * r.wallAreas.length + 1}" style="text-align:left">Design pressure${LF !== 1 ? ' (0.6W)' : ''}, psf (+ at z = h using qh; − using qh)</th></tr>
+    ${['5','4'].map(z => `<tr><td>${zoneNames[z]}</td>${r.wallAreas.map(A => {
+      const x = rowOf(z, A); return cell(x.pPos, x.minPos) + cell(x.pNeg, x.minNeg);
+    }).join('')}</tr>`).join('')}
+    <tr><th colspan="${2 * r.wallAreas.length + 1}" style="text-align:left">(GCp), Fig. ${R.fig}</th></tr>
+    ${['5','4'].map(z => `<tr><td>${zoneNames[z]}</td>${r.wallAreas.map(A => {
+      const x = rowOf(z, A); return `<td>+${x.gcpPos.toFixed(2)}</td><td>${x.gcpNeg.toFixed(2)}</td>`;
+    }).join('')}</tr>`).join('')}
+  </table></div>
+  <p class="note">Wall edge zone 5 width a = ${f(r.a)} ft at each corner. Suction is uniform over the height using qh. ${minNote}</p>
+  <h3>Windward wall positive pressure vs height, zones 4 &amp; 5 (Note 4: qz), psf</h3><div class="scroll"><table>
+    <tr><th>z (ft)</th><th>Kz</th><th>Kzt</th><th>qz</th>${r.wallAreas.map(A => `<th>A = ${A} ft²</th>`).join('')}</tr>
+    ${r.profile.map(p => `<tr><td>${f(p.z, 0)}</td><td>${p.Kz.toFixed(3)}</td><td>${p.Kzt.toFixed(3)}</td><td>${p.qz.toFixed(2)}</td>${p.byArea.map(c => cell(c.p, c.min)).join('')}</tr>`).join('')}
+  </table></div><p class="note">p = ${LF !== 1 ? '0.6 × ' : ''}[qz·${kdp}(GCp) − qh·${kdp}(−GCpi)].</p></div>`;
+
+  // Parapet
+  if (r.parapet) {
+    const P = r.parapet;
+    html += `<div class="panel"><h2>Parapet (Sec. ${R.parapet}, Fig. ${R.parapetFig}), psf — uses wall areas · ${inp.basis}</h2>
+      <p class="note" style="margin-top:0">Top of parapet z = ${f(P.zp)} ft, Kz = ${P.Kz.toFixed(3)}, qp = ${P.qp.toFixed(2)} psf${is22 ? ` (× Kd = ${(+inp.Kd).toFixed(2)} in Eq. 30.6-1)` : ''}. Net pressure acts toward the roof (front face pressure plus back face suction).</p>
+      <div class="scroll"><table>
+      <tr><th>A (ft²)</th><th>Location</th><th>Case A front</th><th>Case A back</th><th>Case A net</th><th>Case B front</th><th>Case B back</th><th>Case B net</th></tr>
+      ${P.cases.map(c => ['Interior/edge', 'Corner'].map(loc => {
+        const x = c[loc];
+        return `<tr><td>${c.A}</td><td>${loc} (wall ${x.wallZone}, roof ${x.roofZone})</td>${cell(x.caseA.front)}${cell(x.caseA.back)}<td><strong>${fp(x.caseA.net)}</strong></td>${cell(x.caseB.front)}${cell(x.caseB.back)}<td><strong>${fp(x.caseB.net)}</strong></td></tr>`;
+      }).join('')).join('')}
+      </table></div>
+      <p class="note">Case A (windward parapet): front = positive wall (GCp), back = roof edge/corner suction. Case B (leeward parapet): front = positive wall, back = negative wall (GCp).
+      Face pressures include ±(GCpi) of the parapet cavity; the net across the parapet does not. Corner zone uses wall zone 5 / roof zone 3.</p></div>`;
+  }
+
+  if ($('pavOn').checked) html += paverPanel(inp, r);
+  if (inp.nyc) html += nycPanel(inp, r);
+  if (is22) html += diffPanel(inp, r);
+
+  html += `<div class="panel no-print"><h2>Scope &amp; limits</h2><ul style="margin:0 0 0 18px;padding:0" class="note">
+    <li>Implemented (${EDL}): Sec. ${R.sec} / Fig. ${R.fig} walls (zones 4, 5) and roofs with θ ≤ ${r.flatRoofMax}° (zones 1, 2, 3); Note 7 parapet reduction; Sec. ${R.parapet} parapets.</li>
+    <li>Not implemented: gable/hip/monoslope roofs with θ &gt; ${r.flatRoofMax}° (Note 6 → Figs. 30.3-2A–I, 30.3-5), arched roofs, domes, roof overhangs (Sec. ${is22 ? '30.7' : '30.9'}), the 60–90 ft exception, open buildings (${R.open})${is22 ? ', bottom surfaces of elevated buildings (Sec. 30.4.2.1), tornado loads (Ch. 32)' : ', and the Part 4 simplified tables'}.</li>
+    <li>(GCp) is interpolated linearly on log(A) between the Fig. ${R.fig} break points. Verify results independently before use in design.</li>
+  </ul><p style="margin:10px 0 0"><button onclick="window.print()">Print / save PDF</button></p></div>`;
+
+  $('out').innerHTML = html;
+}
+
+ids.forEach(id => {
+  $(id).addEventListener('input', () => { applyNycDefaults(id); render(); });
+  $(id).addEventListener('change', () => { applyNycDefaults(id); render(); });
+});
+applyNycDefaults('code');
+render();
+
+// ---------- PWA: offline service worker and install button ----------
+// Service workers need http(s) or localhost; opening the file directly still works, just without offline install.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker registration failed:', err));
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  $('installBtn').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+</script>
+</body>
+</html>
